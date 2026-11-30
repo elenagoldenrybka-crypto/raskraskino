@@ -221,3 +221,5 @@ main{min-width:0}
   .actions .btn--paint{order:-1;width:100%;justify-content:center}
 }
 .vbtn[hidden]{display:none}
+@media (min-width:1000px){.layout.layout--noside{grid-template-columns:1fr}}
+@media (min-width:1200px){.layout.layout--noside{grid-template-columns:240px 1fr}}

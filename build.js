@@ -50,6 +50,7 @@ function ad(place) {
   if (cfg.adsEnabled && cfg.adCodes[place]) {
     return `<div class="ad ad--${place}">${cfg.adCodes[place]}</div>`;
   }
+  if (!cfg.adPlaceholders) return ""; // пока реклама не подключена, места под неё не показываем
   return `<div class="ad ad--${place} ad--placeholder" aria-hidden="true">Здесь будет реклама (${place})</div>`;
 }
 
@@ -115,13 +116,13 @@ ${metrika()}
     <nav class="menu">${sections.map((s) => `<a href="${link(secUrl(s))}">${esc(s.title)}</a>`).join("")}</nav>
   </div>
 </header>
-<div class="wrap layout">
+<div class="wrap layout${ad("sidebar") ? "" : " layout--noside"}">
   <aside class="lnav">${sideNav(section)}</aside>
   <main>
     ${crumbs}
     ${body}
   </main>
-  <aside class="side">${ad("sidebar")}</aside>
+  ${ad("sidebar") ? `<aside class="side">${ad("sidebar")}</aside>` : ""}
 </div>
 <footer class="foot">
   <div class="wrap">

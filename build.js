@@ -78,7 +78,7 @@ function sideNav(cur) {
     .join("")}</nav>`;
 }
 
-function layout({ title, description, canonical, body, breadcrumbs = [], jsonld = null, section = null, head = "" }) {
+function layout({ title, description, canonical, body, breadcrumbs = [], jsonld = null, section = null, head = "", image = "" }) {
   const fullTitle = title === cfg.name ? `${cfg.name} — ${cfg.tagline}` : `${title} — ${cfg.name}`;
   const crumbs = breadcrumbs.length
     ? `<nav class="crumbs" aria-label="Навигация"><a href="${link("/")}">Главная</a>${breadcrumbs
@@ -98,7 +98,7 @@ function layout({ title, description, canonical, body, breadcrumbs = [], jsonld 
 <meta property="og:title" content="${esc(fullTitle)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:type" content="website">
-<link rel="icon" href="${link("/favicon.svg")}" type="image/svg+xml">
+${image ? `<meta property="og:image" content="${cfg.url}${image}">\n` : ""}<link rel="icon" href="${link("/favicon.svg")}" type="image/svg+xml">
 <link rel="stylesheet" href="${link("/style.css")}">
 <link rel="manifest" href="${link("/manifest.webmanifest")}">
 <meta name="theme-color" content="#ff6b5a">
@@ -326,6 +326,7 @@ for (const p of pages) {
       title: p.title,
       description: `${p.title} — скачать бесплатно и распечатать на А4. ${p.text[0]}`.slice(0, 160),
       canonical: pageUrl(p),
+      image: img,
       section: sec,
       breadcrumbs: [{ title: sec.title, url: secUrl(sec) }, { title: g.title, url: groupUrl(g) }, { title: p.short }],
       jsonld: {

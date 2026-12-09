@@ -1,0 +1,39 @@
+# Автопостинг новых раскрасок в группу ВКонтакте (скрипт tools/vk-post.js)
+name: Посты в ВК
+on:
+  schedule:
+    # 9:00, 12:00, 15:00, 18:00, 21:00 по Москве (время здесь по Гринвичу)
+    - cron: "0 6,9,12,15,18 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Что сделать"
+        type: choice
+        default: "Проверить ключ"
+        options: ["Проверить ключ", "Опубликовать сейчас"]
+permissions:
+  contents: write
+concurrency:
+  group: vk-post
+  cancel-in-progress: false
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - id: vk
+        run: node tools/vk-post.js
+        env:
+          VK_TOKEN: ${{ secrets.VK_TOKEN }}
+          VK_CHECK: ${{ github.event.inputs.mode == 'Проверить ключ' && '1' || '0' }}
+      # Запоминаем, что уже опубликовано ([skip ci] — чтобы сайт зря не пересобирался)
+      - if: steps.vk.outputs.posted
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add content/vk-posted.json
+          git commit -m "ВК: опубликовано раскрасок: ${{ steps.vk.outputs.posted }} [skip ci]"
+          for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done

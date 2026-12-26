@@ -1,5 +1,5 @@
 // Пачка готовых постов для группы ВК, чтобы поставить их в «Отложенные записи» вручную.
-//   node tools/vk-pack.js <папка-вывода> <файл-уже-опубликованного.txt> [постов=7]
+//   node tools/vk-pack.js <папка-вывода> <файл-уже-опубликованного.txt> [постов=7] [приоритетные-разделы]
 // В каждом посте до 10 раскрасок одного раздела: картинки 01.jpg…10.jpg и текст post.txt.
 // Слаги взятых раскрасок дописываются в файл уже опубликованного, чтобы не повторяться.
 // Нужен Python с Pillow (для перевода PNG в JPG на белом фоне).
@@ -30,11 +30,17 @@ const queue = pages.map((p, i) => ({ p, i }))
 // Раскладываем по разделам в порядке появления, режем по perPost
 const bySec = new Map();
 for (const p of queue) { const k = sec(p).slug; if (!bySec.has(k)) bySec.set(k, []); bySec.get(k).push(p); }
-const posts = [];
-for (const list of bySec.values()) for (let i = 0; i < list.length; i += opt.perPost) posts.push(list.slice(i, i + opt.perPost));
-// Сначала полные подборки, обрывки (меньше 4 шт.) — в конец
-posts.sort((a, b) => (b.length >= 4) - (a.length >= 4));
-const chosen = posts.slice(0, N);
+// Разделы чередуются, чтобы посты подряд были разными. Разделы из 4-го аргумента
+// (через запятую, например prazdniki) идут первыми: так к празднику выходят праздничные.
+const prio = (process.argv[5] || "").split(",").filter(Boolean);
+const cut = (list) => { const out = []; for (let i = 0; i < list.length; i += opt.perPost) out.push(list.slice(i, i + opt.perPost)); return out; };
+const full = [], scraps = [];
+const add = (post) => (post.length >= 4 ? full : scraps).push(post);
+for (const k of prio) cut(bySec.get(k) || []).forEach(add);
+const lists = [...bySec.entries()].filter(([k]) => !prio.includes(k)).map(([, list]) => cut(list));
+for (let r = 0; lists.some((l) => l[r]); r++) for (const l of lists) if (l[r]) add(l[r]);
+// Обрывки (меньше 4 шт.) — в конец
+const chosen = full.concat(scraps).slice(0, N);
 
 fs.mkdirSync(outDir, { recursive: true });
 const conv = [];
